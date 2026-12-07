@@ -3,7 +3,6 @@ import type { Smr } from '../types/smr';
 export const MOCK_SMRS: Smr[] = [
   {
     id: 1,
-    manufacturer: 'РОСАТОМ',
     name: 'РИТМ-200',
     image_url: null,
     video_url: null,

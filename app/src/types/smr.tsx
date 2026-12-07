@@ -1,6 +1,5 @@
 export type Smr = {
   id: number;
-  manufacturer: string;
   name: string;
   image_url?: string | null;
   video_url?: string | null;

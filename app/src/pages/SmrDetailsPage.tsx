@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import SmrDetailsControls from '../components/smr/SmrDetailsControl';
 import { useAppDispatch, useAppSelector } from '../store';
-import { fetchSmrDetails } from '../features/smr/smrThunks';
+import { fetchSmrDetails, toggleSmrLike } from '../features/smr/smrThunks';
 import { getMockSmr, MOCK_SMRS, MOCK_LIKES, DEFAULT_VIDEO } from '../modules/mock';
 
 export default function SmrDetailsPage() {
@@ -17,7 +17,9 @@ export default function SmrDetailsPage() {
   const authStatus = useAppSelector((state) => state.auth.status);
   const { details, requests } = useAppSelector((state) => state.smrs);
   const request = requests[fetchSmrDetails.typePrefix];
+  const likeStatus = requests[toggleSmrLike.typePrefix]?.status;
   const [expanded, setExpanded] = useState(false);
+  const [failedLikeId, setFailedLikeId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!validId) return;
@@ -50,7 +52,16 @@ export default function SmrDetailsPage() {
   }
 
   const likes = mock ? MOCK_LIKES[mock.id] ?? 0 : apiSmr?.likes_count ?? 0;
+  const liked = authStatus === 'authenticated' && Boolean(apiSmr?.is_liked);
+  const canLike = authStatus === 'authenticated' && apiSmr && likeStatus !== 'pending';
   const video = proxyMediaUrl(smr.video_url) || DEFAULT_VIDEO;
+
+  const handleLike = async () => {
+    if (!canLike) return;
+    setFailedLikeId(null);
+    const result = await dispatch(toggleSmrLike({ id: smr.id, liked }));
+    if (toggleSmrLike.rejected.match(result)) setFailedLikeId(smr.id);
+  };
 
   const shortDescription =
     (smr.description ?? '').length > 29
@@ -75,7 +86,6 @@ export default function SmrDetailsPage() {
           <div className="product-block-overlay">
             <div className="overlay-header">
               <h1>{smr.name}</h1>
-              <h1>{smr.manufacturer}</h1>
               <h2>Тепловая мощность: {smr.thermal_power} МВт</h2>
               <h2>Электрическая мощность: {smr.electrical_power} МВт</h2>
             </div>
@@ -83,13 +93,17 @@ export default function SmrDetailsPage() {
             <div className="overlay-footer">
               <SmrDetailsControls
                 likes={likes}
-                liked={authStatus === 'authenticated' && Boolean(apiSmr?.is_liked)}
+                liked={liked}
+                onLike={canLike ? handleLike : undefined}
                 nextTo={`/smr/${smr.id}?next=true`}
                 onMore={() => setExpanded((v) => !v)}
               />
 
               <div className="product-description">
                 <h2>{expanded ? smr.description : shortDescription}</h2>
+                {authStatus === 'authenticated' && failedLikeId === smr.id && (
+                  <h2 role="alert">Не удалось обновить лайк.</h2>
+                )}
               </div>
             </div>
           </div>

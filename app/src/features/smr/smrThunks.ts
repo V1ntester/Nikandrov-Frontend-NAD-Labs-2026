@@ -40,9 +40,14 @@ export const fetchSmrDetails = createAsyncThunk<
 
 export const fetchSmrDraft = createAsyncThunk(
   'smrs/fetchDraft',
-  async (_: void, { signal }): Promise<SmrDraft> => {
-    const { data } = await smrApi.getDraftApiSmrsDraftGet({ signal });
-    return data;
+  async (_: void, { signal }): Promise<SmrDraft | null> => {
+    try {
+      const { data } = await smrApi.getDraftApiSmrsDraftGet({ signal });
+      return data;
+    } catch (error) {
+      if (classifySmrReadError(error) === 'notFound') return null;
+      throw error;
+    }
   },
 );
 

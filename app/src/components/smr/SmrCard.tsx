@@ -30,7 +30,6 @@ export default function SmrCard({
             <img src={proxyMediaUrl(smr.image_url) || defaultImage} alt={smr.name || 'Реактор'} />
           </div>
           <div className="description">
-            <h4 className="manufacturer">{smr.manufacturer}</h4>
             <h4 className="name">{smr.name}</h4>
             <div className="likes">
               <svg width="20" height="18" viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg">

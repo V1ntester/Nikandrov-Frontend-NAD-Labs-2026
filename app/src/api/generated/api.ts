@@ -14,8 +14,6 @@
 export interface BodyCreateSmrApiSmrsPost {
   /** Name */
   name: string;
-  /** Manufacturer */
-  manufacturer: string;
   /** Image */
   image?: File | Blob | null;
   /** Video */
@@ -40,8 +38,6 @@ export interface SmrListItem {
   id: number;
   /** Name */
   name: string;
-  /** Manufacturer */
-  manufacturer: string;
   /** Image Url */
   image_url: string | null;
   /** Video Url */
@@ -87,6 +83,7 @@ export interface SmrListResponse {
 export interface SmrPublish {
   /**
    * Description
+   * @minLength 1
    * @maxLength 500
    */
   description: string;
