@@ -4,7 +4,7 @@ import Layout from '../components/layout/Layout';
 import SmrFilter from '../components/smr/SmrFilter';
 import SmrCard from '../components/smr/SmrCard';
 import { fetchSmrs } from '../features/smr/smrThunks';
-import { MOCK_SMRS, MOCK_LIKES } from '../modules/mock';
+import { MOCK_SMRS, MOCK_LIKES, PAGES_DEMO } from '../modules/mock';
 
 export default function SmrGridPage() {
   const dispatch = useAppDispatch();
@@ -14,12 +14,13 @@ export default function SmrGridPage() {
   const request = requests[fetchSmrs.typePrefix];
 
   useEffect(() => {
+    if (PAGES_DEMO) return;
     const pending = dispatch(fetchSmrs(filters));
     return () => pending.abort();
   }, [dispatch, filters, authStatus]);
 
-  const useMock = authStatus === 'guest' && request?.readError === 'unavailable';
-  const loading = !request || request.status === 'pending' || request.status === 'idle';
+  const useMock = PAGES_DEMO || (authStatus === 'guest' && request?.readError === 'unavailable');
+  const loading = !PAGES_DEMO && (!request || request.status === 'pending' || request.status === 'idle');
   const cards = useMock
     ? MOCK_SMRS.filter(({ thermal_power }) =>
         thermal_power != null && thermal_power >= filters.filter_min && thermal_power <= filters.filter_max,
@@ -37,7 +38,7 @@ export default function SmrGridPage() {
             <SmrFilter />
             {loading ? (
               <p role="status">Загрузка каталога…</p>
-            ) : request.status === 'rejected' && !useMock ? (
+            ) : request?.status === 'rejected' && !useMock ? (
               <p role="alert">Не удалось загрузить каталог.</p>
             ) : (
               <>

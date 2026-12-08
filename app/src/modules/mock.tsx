@@ -21,5 +21,6 @@ export function getMockSmr(id: number | string): Smr | undefined {
   return MOCK_SMRS.find((s) => s.id === Number(id));
 }
 
-export const DEFAULT_VIDEO = '/videos/default_smr.mp4';
-export const DEFAULT_IMAGE = '/images/default_smr.png';
+export const PAGES_DEMO = import.meta.env.MODE === 'pages';
+export const DEFAULT_VIDEO = `${import.meta.env.BASE_URL}videos/default_smr.mp4`;
+export const DEFAULT_IMAGE = `${import.meta.env.BASE_URL}images/default_smr.png`;

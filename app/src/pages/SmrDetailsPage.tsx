@@ -5,7 +5,7 @@ import Layout from '../components/layout/Layout';
 import SmrDetailsControls from '../components/smr/SmrDetailsControl';
 import { useAppDispatch, useAppSelector } from '../store';
 import { fetchSmrDetails, toggleSmrLike } from '../features/smr/smrThunks';
-import { getMockSmr, MOCK_SMRS, MOCK_LIKES, DEFAULT_VIDEO } from '../modules/mock';
+import { getMockSmr, MOCK_SMRS, MOCK_LIKES, DEFAULT_VIDEO, PAGES_DEMO } from '../modules/mock';
 
 export default function SmrDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -22,16 +22,16 @@ export default function SmrDetailsPage() {
   const [failedLikeId, setFailedLikeId] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!validId) return;
+    if (PAGES_DEMO || !validId) return;
     const pending = dispatch(fetchSmrDetails({ id: smrId, selectNext }));
     return () => pending.abort();
   }, [dispatch, validId, smrId, selectNext, authStatus]);
 
-  const useMock = authStatus === 'guest' && request?.readError === 'unavailable';
-  const loading = validId && (!request || request.status === 'pending' || request.status === 'idle');
+  const useMock = PAGES_DEMO || (authStatus === 'guest' && request?.readError === 'unavailable');
+  const loading = !PAGES_DEMO && validId && (!request || request.status === 'pending' || request.status === 'idle');
   const failed = validId && request?.status === 'rejected'
     && request.readError !== 'notFound' && !useMock;
-  const mock = useMock
+  const mock = useMock && validId
     ? (selectNext ? MOCK_SMRS.find((item) => item.id > smrId) ?? MOCK_SMRS[0] : getMockSmr(smrId))
     : undefined;
   const apiSmr = validId && request?.status === 'fulfilled' ? details : null;
